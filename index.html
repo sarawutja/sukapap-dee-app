@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>สุขภาพดีไปด้วยกัน</title>
+
+  <!-- PWA & Add to Home Screen -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="สุขภาพดีไปด้วยกัน" />
+  <meta name="theme-color" content="#0284c7" />
+
+  <!-- Fonts & Icons & Chart.js -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green-bg: #dcfce7; --green-text: #166534;
+      --yellow-bg: #fef9c3; --yellow-text: #854d0e;
+      --orange-bg: #ffedd5; --orange-text: #9a3412;
+      --red-bg: #fee2e2; --red-text: #991b1b;
+      --blue-bg: #e0f2fe; --blue-text: #075985;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Container */
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 2px 12px rgba(2, 132, 199, 0.2);
+    }
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 600; line-height: 1.2; }
+    .brand-sub { font-size: 0.78rem; opacity: 0.9; }
+
+    .btn-icon {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-icon:active { transform: scale(0.97); }
+
+    /* Admin Family Switcher */
+    .admin-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      position: sticky;
+      top: 62px;
+      z-index: 25;
+    }
+    .admin-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-bar label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+    .admin-bar select {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 12px;
+      border: 1.5px solid #bae6fd;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.5);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(186, 230, 253, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .metric-val { font-size: 1.35rem; font-weight: 700; color: var(--text); line-height: 1.15; }
+    .metric-unit { font-size: 0.75rem; font-weight: 400; color: var(--muted); margin-left: 3px; }
+    .metric-date { font-size: 0.72rem; color: var(--muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow-text); }
+    .badge-orange { background: var(--orange-bg); color: var(--orange-text); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .form-group { margin-bottom: 11px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 500;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .form-textarea { resize: vertical; min-height: 68px; }
+
+    .datetime-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .datetime-row input { flex: 1; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid #bae6fd;
+    }
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #bae6fd;
+      background: #fff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Chart Stats */
+    .chart-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-k { font-size: 0.72rem; color: var(--muted); }
+    .stat-v { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+    .chart-wrap { position: relative; height: 210px; width: 100%; }
+
+    /* History List */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .history-date { font-size: 0.84rem; font-weight: 600; color: var(--primary-dark); }
+    .history-actions { display: flex; gap: 6px; }
+    .history-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .h-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #f0f9ff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      z-index: 40;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
+    }
+    .nav-btn {
+      flex: 1;
+      max-width: 140px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+      border-radius: 10px;
+    }
+    .nav-btn .ico { font-size: 1.25rem; line-height: 1.1; }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 600;
+      background: var(--primary-light);
+    }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 60%, #ffffff 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 32px rgba(2, 132, 199, 0.14);
+      border: 1px solid #bae6fd;
+    }
+    .login-logo {
+      display: block;
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.2);
+    }
+    .login-title {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 4px;
+    }
+    .login-sub {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .alert-warn { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Loading Overlay & Toast */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 80;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #bae6fd;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      z-index: 90;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .member-row:last-child { border-bottom: none; }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size:0.9rem;font-weight:500;color:#0369a1;">กำลังเชื่อมต่อฐานข้อมูล...</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <img src="icon-192.png" alt="สุขภาพดีไปด้วยกัน" class="login-logo" />
+      <h1 class="login-title">สุขภาพดีไปด้วยกัน</h1>
+      <p class="login-sub">บันทึกและติดตามสุขภาพสำหรับทุกคนในครอบครัว</p>
+
+      <div id="apiWarning" class="alert-box alert-warn hidden">
+        ⚠️ กรุณานำ <b>Web App URL</b> จาก Google Apps Script มาวางในตัวแปร <code>API_URL</code> ในไฟล์ <code>index.html</code> ก่อนใช้งานจริง
+      </div>
+
+      <div id="loginError" class="alert-box alert-err hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">ชื่อผู้ใช้ (Username)</label>
+          <input id="loginUsername" class="form-input" type="text" autocomplete="username" placeholder="เช่น admin" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">รหัสผ่าน (Password)</label>
+          <input id="loginPassword" class="form-input" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required />
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+          <input id="rememberMe" type="checkbox" checked style="width:18px;height:18px;accent-color:#0284c7;" />
+          <label for="rememberMe" style="font-size:0.86rem;color:#334155;">จดจำการเข้าสู่ระบบในเครื่องนี้</label>
+        </div>
+        <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="appView" class="hidden">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="icon-192.png" alt="Logo" />
+          <div>
+            <div class="brand-title">สุขภาพดีไปด้วยกัน</div>
+            <div class="brand-sub" id="headerUserSubtitle">ผู้ใช้งาน</div>
+          </div>
+        </div>
+        <button class="btn-icon" onclick="refreshCurrentData()" title="รีเฟรชข้อมูล">🔄 รีเฟรช</button>
+      </div>
+    </header>
+
+    <!-- Admin Family Switcher -->
+    <div id="adminBar" class="admin-bar hidden">
+      <div class="admin-bar-inner">
+        <label for="familySwitcher">👨‍👩‍👧‍👦 ดูข้อมูลของ:</label>
+        <select id="familySwitcher" onchange="onSwitchMember()"></select>
+      </div>
+    </div>
+
+    <main class="app-container">
+
+      <!-- TAB 1: HOME & RECORD -->
+      <section id="tab-home">
+        <div class="summary-grid" id="summaryGrid"></div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span>📝 บันทึกข้อมูลสุขภาพ</span>
+            <span id="formTargetBadge" class="badge badge-blue"></span>
+          </h2>
+          <p style="margin:-6px 0 12px;font-size:0.8rem;color:var(--muted);">
+            กรอกเฉพาะค่าที่วัดได้ (ไม่จำเป็นต้องกรอกครบทุกช่อง) สามารถเลือกวัน-เวลาย้อนหลังได้
+          </p>
+
+          <form id="recordForm">
+            <div class="form-group">
+              <label class="form-label" for="recDateTime">วันและเวลาที่วัด</label>
+              <div class="datetime-row">
+                <input id="recDateTime" class="form-input" type="datetime-local" required />
+                <button type="button" class="btn btn-outline btn-sm" onclick="setNowDateTime('recDateTime')">เวลาปัจจุบัน</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="recSys">
+                  <span>ความดันตัวบน (SYS)</span>
+                  <span id="liveBpBadge"></span>
+                </label>
+                <input id="recSys" class="form-input" type="number" inputmode="numeric" placeholder="เช่น 120" min="40" max="260" oninput="updateLiveBadges()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="recDia">ความดันตัวล่าง (DIA)</label>
+                <input id="recDia" class="form-input" type="number" inputmode="numeric" placeholder="เช่น 80" min="30" max="160" oninput="updateLiveBadges()" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="recHr">
+                  <span>ชีพจร (bpm)</span>
+                  <span id="liveHrBadge"></span>
+                </label>
+                <input id="recHr" class="form-input" type="number" inputmode="numeric" placeholder="เช่น 72" min="30" max="220" oninput="updateLiveBadges()" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="recSugar">
+                  <span>น้ำตาล (mg/dL)</span>
+                  <span id="liveSugarBadge"></span>
+                </label>
+                <input id="recSugar" class="form-input" type="number" inputmode="decimal" step="0.1" placeholder="เช่น 95" min="20" max="600" oninput="updateLiveBadges()" />
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="recWeight">น้ำหนัก (kg)</label>
+                <input id="recWeight" class="form-input" type="number" inputmode="decimal" step="0.1" placeholder="เช่น 64.5" min="10" max="300" />
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="recNote">หมายเหตุ (Note)</label>
+                <textarea id="recNote" class="form-textarea" placeholder="เช่น วัดหลังตื่นนอน, กินยาแล้ว, มีอาการมึนหัวเล็กน้อย"></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูล</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: CHARTS -->
+      <section id="tab-charts" class="hidden">
+        <div class="pills" id="rangePills">
+          <button class="pill" data-days="7" onclick="setChartRange(7)">7 วัน</button>
+          <button class="pill active" data-days="30" onclick="setChartRange(30)">30 วัน</button>
+          <button class="pill" data-days="90" onclick="setChartRange(90)">3 เดือน</button>
+          <button class="pill" data-days="0" onclick="setChartRange(0)">ทั้งหมด</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">❤️ ความดันโลหิต (mmHg)</h3>
+          <div class="chart-stats" id="stats-bp"></div>
+          <div class="chart-wrap"><canvas id="chartBp"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">💓 อัตราการเต้นหัวใจ (bpm)</h3>
+          <div class="chart-stats" id="stats-hr"></div>
+          <div class="chart-wrap"><canvas id="chartHr"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">🩸 ค่าน้ำตาลในเลือด (mg/dL)</h3>
+          <div class="chart-stats" id="stats-sugar"></div>
+          <div class="chart-wrap"><canvas id="chartSugar"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">⚖️ น้ำหนักตัว (kg)</h3>
+          <div class="chart-stats" id="stats-weight"></div>
+          <div class="chart-wrap"><canvas id="chartWeight"></canvas></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HISTORY -->
+      <section id="tab-history" class="hidden">
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-weight:600;color:var(--primary-dark);">📋 ประวัติการบันทึก</div>
+            <div id="historyCount" style="font-size:0.8rem;color:var(--muted);">ทั้งหมด 0 รายการ</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('home'); document.getElementById('recDateTime').focus();">+ เพิ่มข้อมูลย้อนหลัง</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+      <!-- TAB 4: ACCOUNT -->
+      <section id="tab-account" class="hidden">
+        <div class="card">
+          <h3 class="card-title">👤 ข้อมูลบัญชีของฉัน</h3>
+          <div style="font-size:0.92rem;line-height:1.8;">
+            <div><b>ชื่อ-นามสกุล:</b> <span id="accFullName">-</span></div>
+            <div><b>ชื่อผู้ใช้:</b> <span id="accUsername">-</span></div>
+            <div><b>สิทธิ์การใช้งาน:</b> <span id="accRoleBadge"></span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">🔑 เปลี่ยนรหัสผ่าน</h3>
+          <form id="changePassForm">
+            <div class="form-group">
+              <label class="form-label" for="newPass">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+              <input id="newPass" class="form-input" type="password" minlength="4" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPass">ยืนยันรหัสผ่านใหม่</label>
+              <input id="confirmPass" class="form-input" type="password" minlength="4" required />
+            </div>
+            <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
+          </form>
+        </div>
+
+        <!-- Admin Only Section -->
+        <div id="adminPanel" class="hidden">
+          <div class="card">
+            <h3 class="card-title">👨‍👩‍👧‍👦 จัดการสมาชิกในครอบครัว (Admin)</h3>
+            <div id="memberList"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">➕ เพิ่มสมาชิกใหม่</h3>
+            <form id="addMemberForm">
+              <div class="form-group">
+                <label class="form-label" for="memFullName">ชื่อ-นามสกุล</label>
+                <input id="memFullName" class="form-input" type="text" placeholder="เช่น คุณพ่อสมปอง" required />
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="memUsername">ชื่อผู้ใช้ (Username)</label>
+                  <input id="memUsername" class="form-input" type="text" placeholder="เช่น sompong" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="memPassword">รหัสผ่านเริ่มต้น</label>
+                  <input id="memPassword" class="form-input" type="text" placeholder="เช่น 1234" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="memRole">สิทธิ์การใช้งาน</label>
+                <select id="memRole" class="form-select">
+                  <option value="member">สมาชิกทั่วไป (ดู/บันทึกเฉพาะของตนเอง)</option>
+                  <option value="admin">ผู้ดูแลระบบ (ดู/จัดการข้อมูลสมาชิกทุกคนได้)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">เพิ่มสมาชิก</button>
+            </form>
+          </div>
+        </div>
+
+        <button class="btn btn-danger" style="width:100%;" onclick="logout()">🚪 ออกจากระบบ</button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <span class="ico">🏠</span><span>บันทึก</span>
+      </button>
+      <button class="nav-btn" id="nav-charts" onclick="switchTab('charts')">
+        <span class="ico">📈</span><span>กราฟ</span>
+      </button>
+      <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
+        <span class="ico">📋</span><span>ประวัติ</span>
+      </button>
+      <button class="nav-btn" id="nav-account" onclick="switchTab('account')">
+        <span class="ico">👤</span><span>บัญชี</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== EDIT MODAL ==================== -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 class="card-title">
+        <span>✏️ แก้ไขข้อมูลสุขภาพ</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeEditModal()">ปิด</button>
+      </h3>
+      <form id="editForm">
+        <input type="hidden" id="editRecordId" />
+        <div class="form-group">
+          <label class="form-label" for="editDateTime">วันและเวลา</label>
+          <input id="editDateTime" class="form-input" type="datetime-local" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="editSys">ความดันตัวบน (SYS)</label>
+            <input id="editSys" class="form-input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editDia">ความดันตัวล่าง (DIA)</label>
+            <input id="editDia" class="form-input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editHr">ชีพจร (bpm)</label>
+            <input id="editHr" class="form-input" type="number" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editSugar">น้ำตาล (mg/dL)</label>
+            <input id="editSugar" class="form-input" type="number" inputmode="decimal" step="0.1" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="editWeight">น้ำหนัก (kg)</label>
+            <input id="editWeight" class="form-input" type="number" inputmode="decimal" step="0.1" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="editNote">หมายเหตุ</label>
+            <textarea id="editNote" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeEditModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" style="flex:2;">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // วาง Web App URL ที่ได้จากการ Deploy Google Apps Script (Code.gs) ตรงนี้
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbwZFCp8iVpFLWNRkX9LMLoSUcFUKCrowS-2wOnqSJcpOUWjiTTVGKWzZmH5udTL5NAj/exec";
+
+    const STORAGE_KEY = "sukapap_dee_auth_v1";
+
+    let state = {
+      auth: null,        // { username, password }
+      user: null,        // { user_id, full_name, username, role }
+      users: [],         // all visible users
+      activeUserId: null,
+      records: [],       // records for activeUserId (sorted newest first)
+      chartDays: 30,
+      charts: {}
+    };
+
+    /* ==================== Init ==================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!API_URL || API_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+        document.getElementById("apiWarning").classList.remove("hidden");
+      }
+
+      setNowDateTime("recDateTime");
+
+      // Auto-login if remembered
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.username && parsed.password) {
+            doLogin(parsed.username, parsed.password, true);
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+    });
+
+    /* ==================== API Helper ==================== */
+    async function callApi(payload, loadingMsg = "กำลังโหลดข้อมูล...") {
+      if (!API_URL || API_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+        throw new Error("ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html");
+      }
+      showLoading(loadingMsg);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.error || "เกิดข้อผิดพลาดในการเชื่อมต่อ");
+        }
+        return data;
+      } finally {
+        hideLoading();
+      }
+    }
+
+    /* ==================== Auth ==================== */
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUsername").value.trim();
+      const p = document.getElementById("loginPassword").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+      doLogin(u, p, remember);
+    });
+
+    async function doLogin(username, password, remember) {
+      const errBox = document.getElementById("loginError");
+      errBox.classList.add("hidden");
+      try {
+        const data = await callApi({ action: "login", username, password }, "กำลังเข้าสู่ระบบ...");
+        state.auth = { username, password };
+        state.user = data.user;
+        state.users = data.users || [data.user];
+        state.activeUserId = data.user.user_id;
+
+        if (remember) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.auth));
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+
+        renderShell();
+        await loadRecords();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    function logout() {
+      if (!confirm("ต้องการออกจากระบบใช่หรือไม่?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state.auth = null;
+      state.user = null;
+      state.users = [];
+      state.records = [];
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("loginPassword").value = "";
+    }
+
+    /* ==================== Shell & Switcher ==================== */
+    function renderShell() {
+      document.getElementById("headerUserSubtitle").textContent =
+        `${state.user.full_name} (${state.user.role === "admin" ? "ผู้ดูแลระบบ" : "สมาชิก"})`;
+
+      document.getElementById("accFullName").textContent = state.user.full_name;
+      document.getElementById("accUsername").textContent = state.user.username;
+      document.getElementById("accRoleBadge").innerHTML = state.user.role === "admin"
+        ? '<span class="badge badge-blue">ผู้ดูแลระบบ (Admin)</span>'
+        : '<span class="badge badge-gray">สมาชิกทั่วไป</span>';
+
+      const adminBar = document.getElementById("adminBar");
+      const adminPanel = document.getElementById("adminPanel");
+      if (state.user.role === "admin") {
+        adminBar.classList.remove("hidden");
+        adminPanel.classList.remove("hidden");
+        renderFamilySwitcher();
+        renderMemberList();
+      } else {
+        adminBar.classList.add("hidden");
+        adminPanel.classList.add("hidden");
+      }
+      updateFormTargetBadge();
+    }
+
+    function renderFamilySwitcher() {
+      const sel = document.getElementById("familySwitcher");
+      sel.innerHTML = state.users.map(u =>
+        `<option value="${escapeHtml(u.user_id)}" ${u.user_id === state.activeUserId ? "selected" : ""}>
+          ${escapeHtml(u.full_name)} (@${escapeHtml(u.username)})
+        </option>`
+      ).join("");
+    }
+
+    function updateFormTargetBadge() {
+      const active = state.users.find(u => u.user_id === state.activeUserId) || state.user;
+      document.getElementById("formTargetBadge").textContent = active ? active.full_name : "";
+    }
+
+    async function onSwitchMember() {
+      state.activeUserId = document.getElementById("familySwitcher").value;
+      updateFormTargetBadge();
+      await loadRecords();
+    }
+
+    async function refreshCurrentData() {
+      try {
+        if (state.user.role === "admin") {
+          const uRes = await callApi({ action: "getUsers", auth: state.auth }, "กำลังอัปเดตรายชื่อ...");
+          state.users = uRes.users || state.users;
+          renderFamilySwitcher();
+          renderMemberList();
+        }
+        await loadRecords();
+        showToast("อัปเดตข้อมูลล่าสุดแล้ว");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    /* ==================== Records CRUD ==================== */
+    async function loadRecords() {
+      const data = await callApi({
+        action: "getRecords",
+        auth: state.auth,
+        target_user_id: state.activeUserId
+      }, "กำลังดึงข้อมูลสุขภาพ...");
+      state.records = data.records || [];
+      renderSummary();
+      renderHistory();
+      if (!document.getElementById("tab-charts").classList.contains("hidden")) {
+        renderCharts();
+      }
+    }
+
+    document.getElementById("recordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dtVal = document.getElementById("recDateTime").value;
+      const record = {
+        recorded_at: dtVal ? dtVal.replace("T", " ") : "",
+        systolic: document.getElementById("recSys").value,
+        diastolic: document.getElementById("recDia").value,
+        heart_rate: document.getElementById("recHr").value,
+        blood_sugar: document.getElementById("recSugar").value,
+        weight: document.getElementById("recWeight").value,
+        note: document.getElementById("recNote").value.trim()
+      };
+
+      if (!record.systolic && !record.diastolic && !record.heart_rate && !record.blood_sugar && !record.weight && !record.note) {
+        showToast("กรุณากรอกข้อมูลอย่างน้อย 1 ช่อง");
+        return;
+      }
+
+      try {
+        await callApi({
+          action: "addRecord",
+          auth: state.auth,
+          target_user_id: state.activeUserId,
+          record
+        }, "กำลังบันทึกข้อมูล...");
+
+        document.getElementById("recSys").value = "";
+        document.getElementById("recDia").value = "";
+        document.getElementById("recHr").value = "";
+        document.getElementById("recSugar").value = "";
+        document.getElementById("recWeight").value = "";
+        document.getElementById("recNote").value = "";
+        setNowDateTime("recDateTime");
+        updateLiveBadges();
+
+        await loadRecords();
+        showToast("✅ บันทึกข้อมูลเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    });
+
+    function openEditModal(recordId) {
+      const rec = state.records.find(r => r.record_id === recordId);
+      if (!rec) return;
+      document.getElementById("editRecordId").value = rec.record_id;
+      document.getElementById("editDateTime").value = (rec.recorded_at || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("editSys").value = rec.systolic ?? "";
+      document.getElementById("editDia").value = rec.diastolic ?? "";
+      document.getElementById("editHr").value = rec.heart_rate ?? "";
+      document.getElementById("editSugar").value = rec.blood_sugar ?? "";
+      document.getElementById("editWeight").value = rec.weight ?? "";
+      document.getElementById("editNote").value = rec.note ?? "";
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+    }
+
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const recordId = document.getElementById("editRecordId").value;
+      const record = {
+        recorded_at: document.getElementById("editDateTime").value.replace("T", " "),
+        systolic: document.getElementById("editSys").value,
+        diastolic: document.getElementById("editDia").value,
+        heart_rate: document.getElementById("editHr").value,
+        blood_sugar: document.getElementById("editSugar").value,
+        weight: document.getElementById("editWeight").value,
+        note: document.getElementById("editNote").value.trim()
+      };
+      try {
+        await callApi({
+          action: "updateRecord",
+          auth: state.auth,
+          record_id: recordId,
+          record
+        }, "กำลังบันทึกการแก้ไข...");
+        closeEditModal();
+        await loadRecords();
+        showToast("✅ แก้ไขข้อมูลเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    });
+
+    async function deleteRecord(recordId) {
+      if (!confirm("ต้องการลบรายการนี้ใช่หรือไม่?")) return;
+      try {
+        await callApi({
+          action: "deleteRecord",
+          auth: state.auth,
+          record_id: recordId
+        }, "กำลังลบรายการ...");
+        await loadRecords();
+        showToast("🗑️ ลบรายการเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    /* ==================== Account & Admin ==================== */
+    document.getElementById("changePassForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById("newPass").value.trim();
+      const p2 = document.getElementById("confirmPass").value.trim();
+      if (p1 !== p2) {
+        showToast("รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน");
+        return;
+      }
+      try {
+        await callApi({
+          action: "changePassword",
+          auth: state.auth,
+          new_password: p1
+        }, "กำลังเปลี่ยนรหัสผ่าน...");
+        state.auth.password = p1;
+        if (localStorage.getItem(STORAGE_KEY)) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.auth));
+        }
+        document.getElementById("newPass").value = "";
+        document.getElementById("confirmPass").value = "";
+        showToast("✅ เปลี่ยนรหัสผ่านเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    });
+
+    function renderMemberList() {
+      const box = document.getElementById("memberList");
+      if (!state.users.length) {
+        box.innerHTML = '<div class="empty-state">ยังไม่มีข้อมูลสมาชิก</div>';
+        return;
+      }
+      box.innerHTML = state.users.map(u => `
+        <div class="member-row">
+          <div>
+            <div style="font-weight:600;font-size:0.93rem;">${escapeHtml(u.full_name)}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">
+              @${escapeHtml(u.username)} • ${u.role === "admin" ? "ผู้ดูแลระบบ" : "สมาชิก"}
+            </div>
+          </div>
+          ${u.user_id === state.user.user_id
+            ? '<span class="badge badge-blue">บัญชีปัจจุบัน</span>'
+            : `<button class="btn btn-danger btn-sm" onclick="deleteMember('${escapeHtml(u.user_id)}', '${escapeHtml(u.full_name)}')">ลบ</button>`
+          }
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("addMemberForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await callApi({
+          action: "addUser",
+          auth: state.auth,
+          full_name: document.getElementById("memFullName").value.trim(),
+          username: document.getElementById("memUsername").value.trim(),
+          password: document.getElementById("memPassword").value.trim(),
+          role: document.getElementById("memRole").value
+        }, "กำลังเพิ่มสมาชิก...");
+        state.users = res.users || state.users;
+        renderFamilySwitcher();
+        renderMemberList();
+        document.getElementById("addMemberForm").reset();
+        showToast("✅ เพิ่มสมาชิกเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    });
+
+    async function deleteMember(userId, fullName) {
+      if (!confirm(`ต้องการลบบัญชี "${fullName}" ใช่หรือไม่?`)) return;
+      try {
+        const res = await callApi({
+          action: "deleteUser",
+          auth: state.auth,
+          target_user_id: userId
+        }, "กำลังลบสมาชิก...");
+        state.users = res.users || state.users;
+        if (state.activeUserId === userId) {
+          state.activeUserId = state.user.user_id;
+          await loadRecords();
+        }
+        renderFamilySwitcher();
+        renderMemberList();
+        showToast("🗑️ ลบสมาชิกเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    /* ==================== Health Evaluation ==================== */
+    function evalBP(sys, dia) {
+      if (sys == null && dia == null) return null;
+      const s = sys ?? 0, d = dia ?? 0;
+      if ((sys != null && s < 90) || (dia != null && d < 60)) return { text: "ความดันต่ำ", cls: "badge-blue" };
+      if (s >= 140 || d >= 90) return { text: "สูงระดับ 2", cls: "badge-red" };
+      if (s >= 130 || d >= 80) return { text: "สูงระดับ 1", cls: "badge-orange" };
+      if (s >= 120 && d < 80) return { text: "เริ่มสูง", cls: "badge-yellow" };
+      return { text: "ปกติ", cls: "badge-green" };
+    }
+
+    function evalHR(hr) {
+      if (hr == null) return null;
+      if (hr < 60) return { text: "ชีพจรช้า", cls: "badge-blue" };
+      if (hr > 100) return { text: "ชีพจรเร็ว", cls: "badge-orange" };
+      return { text: "ปกติ", cls: "badge-green" };
+    }
+
+    function evalSugar(val) {
+      if (val == null) return null;
+      if (val < 70) return { text: "น้ำตาลต่ำ", cls: "badge-blue" };
+      if (val >= 126) return { text: "สูง", cls: "badge-red" };
+      if (val >= 100) return { text: "เฝ้าระวัง", cls: "badge-yellow" };
+      return { text: "ปกติ", cls: "badge-green" };
+    }
+
+    function badgeHtml(info) {
+      if (!info) return "";
+      return `<span class="badge ${info.cls}">${info.text}</span>`;
+    }
+
+    function updateLiveBadges() {
+      const s = numOrNull(document.getElementById("recSys").value);
+      const d = numOrNull(document.getElementById("recDia").value);
+      const hr = numOrNull(document.getElementById("recHr").value);
+      const sg = numOrNull(document.getElementById("recSugar").value);
+      document.getElementById("liveBpBadge").innerHTML = badgeHtml(evalBP(s, d));
+      document.getElementById("liveHrBadge").innerHTML = badgeHtml(evalHR(hr));
+      document.getElementById("liveSugarBadge").innerHTML = badgeHtml(evalSugar(sg));
+    }
+
+    /* ==================== Render Summary & History ==================== */
+    function renderSummary() {
+      const latestBp = state.records.find(r => r.systolic != null || r.diastolic != null);
+      const latestHr = state.records.find(r => r.heart_rate != null);
+      const latestSugar = state.records.find(r => r.blood_sugar != null);
+      const weightRecs = state.records.filter(r => r.weight != null);
+      const latestWeight = weightRecs[0];
+      const prevWeight = weightRecs[1];
+
+      let weightBadge = '<span class="badge badge-gray">ยังไม่มีข้อมูล</span>';
+      if (latestWeight) {
+        if (prevWeight) {
+          const diff = +(latestWeight.weight - prevWeight.weight).toFixed(1);
+          const sign = diff > 0 ? "+" : "";
+          const cls = diff === 0 ? "badge-green" : (diff > 0 ? "badge-yellow" : "badge-blue");
+          weightBadge = `<span class="badge ${cls}">${sign}${diff} kg จากครั้งก่อน</span>`;
+        } else {
+          weightBadge = '<span class="badge badge-blue">บันทึกล่าสุด</span>';
+        }
+      }
+
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="metric-card">
+          <div class="metric-label">❤️ ความดันโลหิต</div>
+          <div class="metric-val">${latestBp ? `${latestBp.systolic ?? "-"} / ${latestBp.diastolic ?? "-"}` : "-"}<span class="metric-unit">mmHg</span></div>
+          <div>${latestBp ? badgeHtml(evalBP(latestBp.systolic, latestBp.diastolic)) : '<span class="badge badge-gray">ยังไม่มีข้อมูล</span>'}</div>
+          <div class="metric-date">${latestBp ? formatThaiDate(latestBp.recorded_at) : ""}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">💓 อัตราการเต้นหัวใจ</div>
+          <div class="metric-val">${latestHr ? latestHr.heart_rate : "-"}<span class="metric-unit">bpm</span></div>
+          <div>${latestHr ? badgeHtml(evalHR(latestHr.heart_rate)) : '<span class="badge badge-gray">ยังไม่มีข้อมูล</span>'}</div>
+          <div class="metric-date">${latestHr ? formatThaiDate(latestHr.recorded_at) : ""}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">🩸 น้ำตาลในเลือด</div>
+          <div class="metric-val">${latestSugar ? latestSugar.blood_sugar : "-"}<span class="metric-unit">mg/dL</span></div>
+          <div>${latestSugar ? badgeHtml(evalSugar(latestSugar.blood_sugar)) : '<span class="badge badge-gray">ยังไม่มีข้อมูล</span>'}</div>
+          <div class="metric-date">${latestSugar ? formatThaiDate(latestSugar.recorded_at) : ""}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">⚖️ น้ำหนัก</div>
+          <div class="metric-val">${latestWeight ? latestWeight.weight : "-"}<span class="metric-unit">kg</span></div>
+          <div>${weightBadge}</div>
+          <div class="metric-date">${latestWeight ? formatThaiDate(latestWeight.recorded_at) : ""}</div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      document.getElementById("historyCount").textContent = `ทั้งหมด ${state.records.length} รายการ`;
+      const container = document.getElementById("historyList");
+      if (!state.records.length) {
+        container.innerHTML = '<div class="card empty-state">ยังไม่มีประวัติการบันทึกข้อมูล</div>';
+        return;
+      }
+
+      container.innerHTML = state.records.map(r => {
+        const chips = [];
+        if (r.systolic != null || r.diastolic != null) {
+          chips.push(`<div class="h-chip">❤️ <b>${r.systolic ?? "-"}/${r.diastolic ?? "-"}</b> mmHg ${badgeHtml(evalBP(r.systolic, r.diastolic))}</div>`);
+        }
+        if (r.heart_rate != null) {
+          chips.push(`<div class="h-chip">💓 <b>${r.heart_rate}</b> bpm ${badgeHtml(evalHR(r.heart_rate))}</div>`);
+        }
+        if (r.blood_sugar != null) {
+          chips.push(`<div class="h-chip">🩸 <b>${r.blood_sugar}</b> mg/dL ${badgeHtml(evalSugar(r.blood_sugar))}</div>`);
+        }
+        if (r.weight != null) {
+          chips.push(`<div class="h-chip">⚖️ <b>${r.weight}</b> kg</div>`);
+        }
+
+        return `
+          <div class="history-item">
+            <div class="history-head">
+              <div class="history-date">🕒 ${formatThaiDate(r.recorded_at)}</div>
+              <div class="history-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEditModal('${escapeHtml(r.record_id)}')">แก้ไข</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteRecord('${escapeHtml(r.record_id)}')">ลบ</button>
+              </div>
+            </div>
+            <div class="history-metrics">${chips.join("")}</div>
+            ${r.note ? `<div class="history-note">📝 ${escapeHtml(r.note)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==================== Charts ==================== */
+    function setChartRange(days) {
+      state.chartDays = days;
+      document.querySelectorAll("#rangePills .pill").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.days) === days);
+      });
+      renderCharts();
+    }
+
+    function getFilteredRecordsChrono() {
+      let list = [...state.records];
+      if (state.chartDays > 0) {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - state.chartDays);
+        list = list.filter(r => {
+          const d = new Date((r.recorded_at || "").replace(" ", "T"));
+          return !isNaN(d) && d >= cutoff;
+        });
+      }
+      return list.sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
+    }
+
+    function renderCharts() {
+      const list = getFilteredRecordsChrono();
+
+      // 1. Blood Pressure
+      const bpList = list.filter(r => r.systolic != null || r.diastolic != null);
+      renderStats("stats-bp", bpList.map(r => r.systolic).filter(v => v != null), bpList.map(r => r.diastolic).filter(v => v != null), true);
+      drawLineChart("chartBp", bpList.map(r => shortDate(r.recorded_at)), [
+        { label: "ตัวบน (SYS)", data: bpList.map(r => r.systolic), borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.12)", tension: 0.3, spanGaps: true },
+        { label: "ตัวล่าง (DIA)", data: bpList.map(r => r.diastolic), borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,0.12)", tension: 0.3, spanGaps: true }
+      ]);
+
+      // 2. Heart Rate
+      const hrList = list.filter(r => r.heart_rate != null);
+      renderStats("stats-hr", hrList.map(r => r.heart_rate));
+      drawLineChart("chartHr", hrList.map(r => shortDate(r.recorded_at)), [
+        { label: "ชีพจร (bpm)", data: hrList.map(r => r.heart_rate), borderColor: "#ec4899", backgroundColor: "rgba(236,72,153,0.14)", fill: true, tension: 0.3 }
+      ]);
+
+      // 3. Blood Sugar
+      const sgList = list.filter(r => r.blood_sugar != null);
+      renderStats("stats-sugar", sgList.map(r => r.blood_sugar));
+      drawLineChart("chartSugar", sgList.map(r => shortDate(r.recorded_at)), [
+        { label: "น้ำตาล (mg/dL)", data: sgList.map(r => r.blood_sugar), borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.14)", fill: true, tension: 0.3 }
+      ]);
+
+      // 4. Weight
+      const wtList = list.filter(r => r.weight != null);
+      renderStats("stats-weight", wtList.map(r => r.weight));
+      drawLineChart("chartWeight", wtList.map(r => shortDate(r.recorded_at)), [
+        { label: "น้ำหนัก (kg)", data: wtList.map(r => r.weight), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.14)", fill: true, tension: 0.3 }
+      ]);
+    }
+
+    function renderStats(elId, arr1, arr2 = null, isBp = false) {
+      const el = document.getElementById(elId);
+      if (!arr1.length) {
+        el.innerHTML = `<div style="grid-column:1/-1;font-size:0.8rem;color:var(--muted);">ไม่มีข้อมูลในช่วงเวลานี้</div>`;
+        return;
+      }
+      const avg = a => (a.reduce((s, v) => s + v, 0) / a.length).toFixed(1);
+      if (isBp && arr2 && arr2.length) {
+        el.innerHTML = `
+          <div><div class="stat-k">ล่าสุด</div><div class="stat-v">${arr1[arr1.length-1]}/${arr2[arr2.length-1]}</div></div>
+          <div><div class="stat-k">เฉลี่ย</div><div class="stat-v">${Math.round(avg(arr1))}/${Math.round(avg(arr2))}</div></div>
+          <div><div class="stat-k">ต่ำสุด-สูงสุด (บน)</div><div class="stat-v">${Math.min(...arr1)}-${Math.max(...arr1)}</div></div>
+        `;
+      } else {
+        el.innerHTML = `
+          <div><div class="stat-k">ล่าสุด</div><div class="stat-v">${arr1[arr1.length-1]}</div></div>
+          <div><div class="stat-k">เฉลี่ย</div><div class="stat-v">${avg(arr1)}</div></div>
+          <div><div class="stat-k">ต่ำสุด-สูงสุด</div><div class="stat-v">${Math.min(...arr1)}-${Math.max(...arr1)}</div></div>
+        `;
+      }
+    }
+
+    function drawLineChart(canvasId, labels, datasets) {
+      if (state.charts[canvasId]) {
+        state.charts[canvasId].destroy();
+      }
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      state.charts[canvasId] = new Chart(ctx, {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: datasets.length > 1, position: "bottom", labels: { boxWidth: 12, font: { family: "Prompt" } } }
+          },
+          scales: {
+            x: { ticks: { font: { family: "Prompt", size: 11 }, maxRotation: 45 } },
+            y: { ticks: { font: { family: "Prompt", size: 11 } } }
+          }
+        }
+      });
+    }
+
+    /* ==================== Navigation & Utils ==================== */
+    function switchTab(name) {
+      ["home", "charts", "history", "account"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== name);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === name);
+      });
+      if (name === "charts") {
+        renderCharts();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setNowDateTime(inputId) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const str = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      document.getElementById(inputId).value = str;
+    }
+
+    function formatThaiDate(dtStr) {
+      if (!dtStr) return "";
+      const d = new Date(dtStr.replace(" ", "T"));
+      if (isNaN(d)) return dtStr;
+      return d.toLocaleString("th-TH", {
+        day: "numeric", month: "short", year: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      }) + " น.";
+    }
+
+    function shortDate(dtStr) {
+      if (!dtStr) return "";
+      const d = new Date(dtStr.replace(" ", "T"));
+      if (isNaN(d)) return dtStr;
+      return `${d.getDate()}/${d.getMonth()+1}`;
+    }
+
+    function numOrNull(v) {
+      if (v === "" || v == null) return null;
+      const n = Number(v);
+      return isNaN(n) ? null : n;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showLoading(text) {
+      document.getElementById("loadingText").textContent = text || "กำลังโหลด...";
+      document.getElementById("loadingOverlay").classList.remove("hidden");
+    }
+    function hideLoading() {
+      document.getElementById("loadingOverlay").classList.add("hidden");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+  </script>
+</body>
+</html>
